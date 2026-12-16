@@ -1,7 +1,10 @@
 import { by, element, expect as detoxExpect, waitFor } from 'detox';
 import { E2EConfig } from '../config';
-import { attributesOf, textOf } from '../matchers/element';
+import { textOf } from '../matchers/element';
 import { step } from '../reporting/allure';
+
+// On iOS a view's own children count as covering it, so a full screen scores low.
+const SCREEN_VISIBLE_PERCENT = 10;
 
 export abstract class BaseScreen {
   protected abstract readonly root: string;
@@ -13,17 +16,17 @@ export abstract class BaseScreen {
 
   async waitForDisplayed(timeout: number = E2EConfig.timeouts.long): Promise<this> {
     await step(`${this.name} is displayed`, () =>
-      waitFor(this.el(this.root)).toBeVisible().withTimeout(timeout),
+      waitFor(this.el(this.root)).toBeVisible(SCREEN_VISIBLE_PERCENT).withTimeout(timeout),
     );
     return this;
   }
 
   async expectDisplayed(): Promise<void> {
-    await detoxExpect(this.el(this.root)).toBeVisible();
+    await detoxExpect(this.el(this.root)).toBeVisible(SCREEN_VISIBLE_PERCENT);
   }
 
   async expectNotDisplayed(): Promise<void> {
-    await detoxExpect(this.el(this.root)).not.toBeVisible();
+    await detoxExpect(this.el(this.root)).not.toBeVisible(SCREEN_VISIBLE_PERCENT);
   }
 
   protected async tap(testID: string): Promise<void> {
@@ -51,10 +54,6 @@ export abstract class BaseScreen {
 
   protected text(testID: string): Promise<string> {
     return textOf(testID);
-  }
-
-  protected async isEnabled(testID: string): Promise<boolean> {
-    return (await attributesOf(testID)).enabled !== false;
   }
 }
 

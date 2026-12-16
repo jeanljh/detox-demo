@@ -1,4 +1,5 @@
 import { PromoBanner } from '../../framework/components/Banners';
+import { TabBar } from '../../framework/components/TabBar';
 import { mockServer } from '../../framework/api/MockServerClient';
 import { Products } from '../../framework/data/builders';
 import { App } from '../../framework/device/App';
@@ -59,7 +60,12 @@ describe('Catalog', () => {
     });
 
     it('marks sold-out products as unavailable @regression', async () => {
-      await CatalogScreen.expectAddDisabled(Products.soldOut.id);
+      await CatalogScreen.expectSoldOut(Products.soldOut.id);
+      await CatalogScreen.openProduct(Products.soldOut.id);
+      await ProductScreen.waitForDisplayed();
+      await ProductScreen.addToCart();
+      await App.goBack();
+      await TabBar.expectCartCount(0);
     });
 
     it('pull to refresh picks up server-side changes @regression', async () => {

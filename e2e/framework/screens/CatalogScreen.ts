@@ -86,11 +86,9 @@ class CatalogScreenObject extends BaseScreen {
     await detoxExpect(this.el(ids.skeleton)).toBeVisible();
   }
 
-  async expectAddDisabled(productId: string): Promise<void> {
+  async expectSoldOut(productId: string): Promise<void> {
     await this.scrollTo(ids.addToCart(productId), ids.list);
-    if (await this.isEnabled(ids.addToCart(productId))) {
-      throw new Error(`Add button for ${productId} should be disabled`);
-    }
+    await detoxExpect(this.el(ids.addToCart(productId))).toHaveLabel('Sold out');
   }
 }
 
