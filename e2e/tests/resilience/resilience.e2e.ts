@@ -41,12 +41,14 @@ describe('Resilience', () => {
   });
 
   it('shows a loading skeleton while a slow request is in flight @regression', async () => {
-    await mockServer.setScenario('GET /products', { type: 'latency', delayMs: 4000, times: 1 });
     // Otherwise Detox waits for the request and never sees the skeleton.
     await App.startSignedIn({ args: a => a.ignoreUrls('.*/products\\?.*') });
-    await CatalogScreen.waitForDisplayed();
+    await CatalogScreen.waitForProducts();
+
+    await mockServer.setScenario('GET /products', { type: 'latency', delayMs: 4000, times: 1 });
+    await CatalogScreen.filterByCategory('wearables');
     await CatalogScreen.expectSkeleton();
-    await CatalogScreen.expectProductVisible(Products.headphones.id);
+    await CatalogScreen.expectProductVisible(Products.watch.id);
   });
 
   it('shows the empty state when the catalog has no products @regression', async () => {
