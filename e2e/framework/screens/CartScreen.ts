@@ -52,10 +52,6 @@ class CartScreenObject extends BaseScreen {
   subtotalCents(): Promise<number> {
     return priceCentsOf(ids.subtotal);
   }
-
-  async isIncrementEnabled(productId: string): Promise<boolean> {
-    return this.isEnabled(ids.increment(productId));
-  }
 }
 
 export const CartScreen = new CartScreenObject();

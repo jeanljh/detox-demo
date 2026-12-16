@@ -15,8 +15,10 @@ describe('Cart', () => {
 
   it('adds a product, confirms with a toast and updates the badge @smoke', async () => {
     await CatalogScreen.waitForProducts();
-    await CatalogScreen.addToCart(Products.headphones.id);
-    await Toast.expectMessage(`${Products.headphones.name} added to cart`);
+    await Toast.expectAfter(
+      () => CatalogScreen.addToCart(Products.headphones.id),
+      `${Products.headphones.name} added to cart`,
+    );
     await TabBar.expectCartCount(1);
   });
 
@@ -44,7 +46,8 @@ describe('Cart', () => {
     await ShoppingFlow.addToCartAndOpenCart(Products.headphones.id);
     await CartScreen.increment(Products.headphones.id);
     await CartScreen.expectQuantity(Products.headphones.id, 2);
-    expect(await CartScreen.isIncrementEnabled(Products.headphones.id)).toBe(false);
+    await CartScreen.increment(Products.headphones.id);
+    await CartScreen.expectQuantity(Products.headphones.id, 2);
   });
 
   it('removes lines by decrementing to zero or with Remove @regression', async () => {
