@@ -88,7 +88,7 @@ jobs:
           cache: npm
       - run: npm ci
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: android-apks
           path: android/app/build/outputs/apk/
@@ -176,7 +176,7 @@ jobs:
           java-version: 17
       - run: npm ci
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: e2e-android-shard-*
           path: shards
