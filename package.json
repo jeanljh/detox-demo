@@ -57,7 +57,7 @@
     "@react-native/metro-config": "0.88.1",
     "@react-native/typescript-config": "0.88.1",
     "@types/jest": "^29.5.13",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/pixelmatch": "^5.2.6",
     "@types/pngjs": "^6.0.5",
     "@types/react": "^19.2.0",
