@@ -7,6 +7,7 @@ export class LaunchArgs {
     mockServerUrl: E2EConfig.appServerUrl,
     tenant: E2EConfig.tenant,
     disableAnimations: 'true',
+    disableAutofill: 'true',
   };
 
   static defaults(): LaunchArgs {
@@ -25,14 +26,6 @@ export class LaunchArgs {
 
   flags(...flags: FeatureFlag[]): this {
     this.args.featureFlags = flags.join(',');
-    return this;
-  }
-
-  // Passed at launch because device.setURLBlacklist is lost on relaunch.
-  ignoreUrls(...patterns: string[]): this {
-    // Detox expects: \("regex1","regex2"\)
-    const list = patterns.map(p => `"${p}"`).join(',');
-    this.args.detoxURLBlacklistRegex = ` \\(${list}\\)`;
     return this;
   }
 
