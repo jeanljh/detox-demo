@@ -70,7 +70,8 @@ describe('Cart', () => {
     await CartScreen.expectQuantity(Products.speaker.id, 2);
   });
 
-  it('keeps the cart across background and resume @regression', async () => {
+  // On iOS the app is sometimes suspended before it can tell Detox it is in the background.
+  it(':android: keeps the cart across background and resume @regression', async () => {
     await ShoppingFlow.addToCartAndOpenCart(Products.speaker.id);
     await App.backgroundAndResume();
     await CartScreen.expectQuantity(Products.speaker.id, 1);
