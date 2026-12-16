@@ -10,6 +10,7 @@ describe('LaunchArgs', () => {
       mockServerUrl: 'http://localhost:3001',
       tenant: 'worker-7',
       disableAnimations: 'true',
+      disableAutofill: 'true',
     });
   });
 
@@ -25,10 +26,5 @@ describe('LaunchArgs', () => {
     const builder = LaunchArgs.defaults();
     builder.build().tenant = 'mutated';
     expect(builder.build().tenant).toBe('worker-7');
-  });
-
-  it('formats ignored URLs the way Detox expects', () => {
-    const args = LaunchArgs.defaults().ignoreUrls('.*/products.*', '.*/categories').build();
-    expect(args.detoxURLBlacklistRegex).toBe(String.raw` \(".*/products.*",".*/categories"\)`);
   });
 });

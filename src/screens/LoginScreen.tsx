@@ -5,6 +5,7 @@ import { TestIDs } from '../../shared/testIDs';
 import { api } from '../api/endpoints';
 import { HttpError, isConnectivityError } from '../api/errors';
 import { Button } from '../components/Button';
+import { env } from '../config/env';
 import { TextField } from '../components/TextField';
 import { useAuthStore } from '../store/authStore';
 import { useTheme } from '../theme/theme';
@@ -80,7 +81,9 @@ export function LoginScreen() {
           error={errors.password}
           value={password}
           onChangeText={setPassword}
-          secureTextEntry
+          // A secure field makes iOS show a "Save Password?" popup over the app.
+          secureTextEntry={!env.disableAutofill}
+          textContentType={env.disableAutofill ? 'none' : 'password'}
           returnKeyType="go"
           onSubmitEditing={submit}
         />
