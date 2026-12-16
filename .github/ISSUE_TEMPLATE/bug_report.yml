@@ -1,0 +1,24 @@
+name: Bug report
+description: A test or framework problem
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: input
+    id: config
+    attributes:
+      label: Detox configuration
+      placeholder: android.emu.debug
+  - type: input
+    id: seed
+    attributes:
+      label: E2E_SEED from the failing run
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / artifacts
+      render: shell

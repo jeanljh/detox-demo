@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      react-native:
+        patterns: ['react-native', '@react-native/*', '@react-native-community/*']
+      testing:
+        patterns: ['detox', 'jest', 'allure-*', '@types/jest']
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

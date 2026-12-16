@@ -1,0 +1,90 @@
+name: E2E iOS
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Comma separated test tags'
+        default: smoke,regression
+
+concurrency:
+  group: e2e-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: 'true'
+  DETOX_IOS_DEVICE: iPhone 16
+
+jobs:
+  e2e:
+    name: iOS simulator
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install applesimutils
+        run: |
+          brew tap wix/brew
+          brew install applesimutils
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('ios/Podfile.lock', 'package-lock.json') }}
+
+      - name: Install pods
+        working-directory: ios
+        run: |
+          bundle install
+          bundle exec pod install
+
+      - name: Cache Detox framework
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Detox
+          key: detox-framework-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Build
+        run: |
+          npx detox build-framework-cache
+          npx detox build -c ios.sim.release
+
+      - name: Test
+        env:
+          E2E_TAGS: ${{ github.event_name == 'pull_request' && 'smoke' || inputs.tags || 'smoke,regression' }}
+        run: npx detox test -c ios.sim.release --cleanup
+
+      - name: Upload test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-ios
+          path: artifacts/
+          retention-days: 14
+
+      - name: Publish JUnit summary
+        if: always()
+        uses: mikepenz/action-junit-report@v5
+        with:
+          report_paths: artifacts/junit/*.xml
+          check_name: Detox iOS
+          annotate_only: true

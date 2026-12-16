@@ -1,0 +1,202 @@
+name: E2E Android
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Comma separated test tags'
+        default: smoke,regression
+      shards:
+        description: 'Number of parallel emulators'
+        default: '3'
+
+concurrency:
+  group: e2e-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: 'true'
+  API_LEVEL: 34
+  DETOX_CONFIGURATION: android.att.release
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tags: ${{ steps.plan.outputs.tags }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - id: plan
+        env:
+          INPUT_TAGS: ${{ inputs.tags }}
+          INPUT_SHARDS: ${{ inputs.shards }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            tags=smoke; count=1
+          else
+            tags="${INPUT_TAGS:-smoke,regression}"; count="${INPUT_SHARDS:-3}"
+          fi
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+          echo "shards=$(seq -s, 1 "$count" | sed 's/^/[/;s/$/]/')" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build release APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Build app and test APKs
+        run: npx detox build -c android.emu.release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apks
+          path: android/app/build/outputs/apk/
+          retention-days: 3
+
+  test:
+    name: Shard ${{ matrix.shard }}/${{ strategy.job-total }}
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apks
+          path: android/app/build/outputs/apk/
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Cache AVD snapshot
+        uses: actions/cache@v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}-v1
+
+      - name: Create AVD snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: echo "AVD snapshot created"
+
+      - name: Run Detox (${{ needs.plan.outputs.tags }})
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          E2E_SHARD_ID: ${{ matrix.shard }}
+          E2E_TAGS: ${{ needs.plan.outputs.tags }}
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: >-
+            npx detox test -c ${{ env.DETOX_CONFIGURATION }} --headless
+            --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+            --cleanup
+
+      - name: Upload test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-android-shard-${{ matrix.shard }}
+          path: artifacts/
+          retention-days: 14
+
+      - name: Publish JUnit summary
+        if: always()
+        uses: mikepenz/action-junit-report@v5
+        with:
+          report_paths: artifacts/junit/*.xml
+          check_name: Detox Android shard ${{ matrix.shard }}
+          annotate_only: true
+
+  report:
+    name: Allure report
+    needs: test
+    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-android-shard-*
+          path: shards
+
+      - name: Merge shard results and restore trend history
+        shell: bash
+        run: |
+          mkdir -p artifacts/allure-results
+          find shards -path '*allure-results/*' -type f -exec cp {} artifacts/allure-results/ \;
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          mkdir -p artifacts/allure-results/history
+          for f in history.json history-trend.json duration-trend.json retry-trend.json categories-trend.json; do
+            curl -sfL "$base/history/$f" -o "artifacts/allure-results/history/$f" || true
+          done
+
+      - run: npm run report:allure
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: artifacts/allure-report
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

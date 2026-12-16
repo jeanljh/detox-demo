@@ -1,0 +1,10 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "strict": true,
+    "noUnusedLocals": true,
+    "noImplicitReturns": true
+  },
+  "include": ["App.tsx", "index.js", "src/**/*", "shared/**/*"],
+  "exclude": ["**/node_modules", "**/Pods", "e2e", "mock-server"]
+}

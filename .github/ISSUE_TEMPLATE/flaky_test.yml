@@ -1,0 +1,19 @@
+name: Flaky test
+description: A test that passes and fails without code changes
+labels: [flaky]
+body:
+  - type: input
+    id: test
+    attributes:
+      label: Test name
+    validations:
+      required: true
+  - type: input
+    id: rate
+    attributes:
+      label: Failure rate
+      placeholder: 2 of 10 runs
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence (Allure link, screenshot, mock server traffic)
