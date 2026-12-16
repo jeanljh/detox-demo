@@ -45,7 +45,7 @@ jobs:
           brew install applesimutils
 
       - name: Cache CocoaPods
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ios/Pods
@@ -59,7 +59,7 @@ jobs:
           bundle exec pod install
 
       - name: Cache Detox framework
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/Library/Detox
           key: detox-framework-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
