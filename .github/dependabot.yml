@@ -9,6 +9,10 @@ updates:
         patterns: ['react-native', '@react-native/*', '@react-native-community/*']
       testing:
         patterns: ['detox', 'jest', 'allure-*', '@types/jest']
+    ignore:
+      # React Native still needs Babel 7.
+      - dependency-name: '@babel/*'
+        update-types: ['version-update:semver-major']
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
