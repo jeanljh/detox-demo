@@ -199,4 +199,4 @@ jobs:
           path: artifacts/allure-report
 
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
