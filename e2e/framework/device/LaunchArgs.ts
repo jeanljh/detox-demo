@@ -3,7 +3,7 @@ import { E2EConfig } from '../config';
 export type FeatureFlag = 'promoBanner';
 
 export class LaunchArgs {
-  private args: Record<string, string | string[]> = {
+  private args: Record<string, string> = {
     mockServerUrl: E2EConfig.appServerUrl,
     tenant: E2EConfig.tenant,
     disableAnimations: 'true',
@@ -29,13 +29,7 @@ export class LaunchArgs {
     return this;
   }
 
-  // Passed at launch because device.setURLBlacklist is lost on relaunch.
-  ignoreUrls(...patterns: string[]): this {
-    this.args.detoxURLBlacklistRegex = patterns;
-    return this;
-  }
-
-  build(): Record<string, string | string[]> {
+  build(): Record<string, string> {
     return { ...this.args };
   }
 }

@@ -5,7 +5,8 @@ Detox waits until the app is idle before each step. Most flaky tests come from s
 | Problem                                   | Fix                                                                                                          |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Test hangs because the app is "busy"      | Look for a looping animation or a slow request. Set `DETOX_LOGLEVEL=trace` to see what Detox is waiting for. |
-| Can't catch a loading state               | Add a `latency` fault and pass the URL to `LaunchArgs.ignoreUrls()`.                                         |
+| Can't catch a loading state               | Add a `latency` fault and check for it inside `withoutSync()`.                                               |
+| A toast disappears before the check       | Use `Toast.expectAfter()`, which taps and checks without waiting.                                            |
 | Search sends a request for every key      | Type inside `withoutSync()`, as `CatalogScreen.search()` does.                                               |
 | A dropped connection never shows an error | Android retries it. Leave out `times` and call `mockServer.clearScenarios()` when the outage should end.     |
 | Passes alone, fails with the others       | Make sure the test starts with `App.start()`.                                                                |

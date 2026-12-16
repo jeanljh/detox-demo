@@ -81,9 +81,9 @@ export function LoginScreen() {
           error={errors.password}
           value={password}
           onChangeText={setPassword}
-          secureTextEntry
-          // Stops the iOS "Save Password?" popup from covering the app in tests.
-          textContentType={env.disableAutofill ? 'oneTimeCode' : 'password'}
+          // A secure field makes iOS show a "Save Password?" popup over the app.
+          secureTextEntry={!env.disableAutofill}
+          textContentType={env.disableAutofill ? 'none' : 'password'}
           returnKeyType="go"
           onSubmitEditing={submit}
         />

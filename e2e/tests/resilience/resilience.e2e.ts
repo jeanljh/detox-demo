@@ -2,6 +2,7 @@ import { OfflineBanner } from '../../framework/components/Banners';
 import { mockServer } from '../../framework/api/MockServerClient';
 import { Products } from '../../framework/data/builders';
 import { App } from '../../framework/device/App';
+import { withoutSync } from '../../framework/device/sync';
 import { feature } from '../../framework/reporting/allure';
 import { CatalogScreen, ProductScreen } from '../../framework/screens';
 
@@ -41,13 +42,15 @@ describe('Resilience', () => {
   });
 
   it('shows a loading skeleton while a slow request is in flight @regression', async () => {
-    // Otherwise Detox waits for the request and never sees the skeleton.
-    await App.startSignedIn({ args: a => a.ignoreUrls('.*/products\\?.*') });
+    await App.startSignedIn();
     await CatalogScreen.waitForProducts();
 
     await mockServer.setScenario('GET /products', { type: 'latency', delayMs: 4000, times: 1 });
-    await CatalogScreen.filterByCategory('wearables');
-    await CatalogScreen.expectSkeleton();
+    // With sync on, Detox waits for the request and never sees the skeleton.
+    await withoutSync(async () => {
+      await CatalogScreen.filterByCategory('wearables');
+      await CatalogScreen.expectSkeleton();
+    });
     await CatalogScreen.expectProductVisible(Products.watch.id);
   });
 

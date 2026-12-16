@@ -83,7 +83,7 @@ class CatalogScreenObject extends BaseScreen {
   }
 
   async expectSkeleton(): Promise<void> {
-    await detoxExpect(this.el(ids.skeleton)).toBeVisible();
+    await waitFor(this.el(ids.skeleton)).toBeVisible().withTimeout(3_000);
   }
 
   async expectSoldOut(productId: string): Promise<void> {

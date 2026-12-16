@@ -27,9 +27,4 @@ describe('LaunchArgs', () => {
     builder.build().tenant = 'mutated';
     expect(builder.build().tenant).toBe('worker-7');
   });
-
-  it('passes ignored URLs to Detox as a list', () => {
-    const args = LaunchArgs.defaults().ignoreUrls('.*/products.*', '.*/categories').build();
-    expect(args.detoxURLBlacklistRegex).toEqual(['.*/products.*', '.*/categories']);
-  });
 });

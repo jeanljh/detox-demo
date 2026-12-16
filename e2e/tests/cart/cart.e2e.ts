@@ -15,8 +15,10 @@ describe('Cart', () => {
 
   it('adds a product, confirms with a toast and updates the badge @smoke', async () => {
     await CatalogScreen.waitForProducts();
-    await CatalogScreen.addToCart(Products.headphones.id);
-    await Toast.expectMessage(`${Products.headphones.name} added to cart`);
+    await Toast.expectAfter(
+      () => CatalogScreen.addToCart(Products.headphones.id),
+      `${Products.headphones.name} added to cart`,
+    );
     await TabBar.expectCartCount(1);
   });
 
