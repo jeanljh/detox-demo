@@ -84,7 +84,7 @@ jobs:
 
       - name: Publish JUnit summary
         if: always()
-        uses: mikepenz/action-junit-report@v5
+        uses: mikepenz/action-junit-report@v6
         with:
           report_paths: artifacts/junit/*.xml
           check_name: Detox iOS
