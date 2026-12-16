@@ -48,6 +48,7 @@ export function CatalogScreen() {
   const requestSeq = useRef(0);
   // onEndReached can fire twice before a re-render.
   const loadingMoreRef = useRef(false);
+  const lastPageRef = useRef(1);
 
   useEffect(() => {
     const h = setTimeout(() => setQuery(search.trim()), SEARCH_DEBOUNCE_MS);
@@ -68,6 +69,7 @@ export function CatalogScreen() {
           return; // A newer request superseded this one.
         }
         setItems(res.items);
+        lastPageRef.current = 1;
         setPage(1);
         setTotalPages(res.totalPages);
         setStatus('ready');
@@ -89,18 +91,24 @@ export function CatalogScreen() {
   }, [load]);
 
   const loadMore = async () => {
-    if (loadingMoreRef.current || status !== 'ready' || page >= totalPages) {
+    if (loadingMoreRef.current || status !== 'ready' || lastPageRef.current >= totalPages) {
       return;
     }
     const seq = requestSeq.current;
     loadingMoreRef.current = true;
     setLoadingMore(true);
     try {
-      const res = await api.products({ query, categoryId, page: page + 1, pageSize: PAGE_SIZE });
+      const res = await api.products({
+        query,
+        categoryId,
+        page: lastPageRef.current + 1,
+        pageSize: PAGE_SIZE,
+      });
       if (seq !== requestSeq.current) {
         return;
       }
       setItems(prev => [...prev, ...res.items]);
+      lastPageRef.current = res.page;
       setPage(res.page);
       setTotalPages(res.totalPages);
     } catch {

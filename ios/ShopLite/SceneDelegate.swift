@@ -29,13 +29,19 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     reactNativeFactory?.devMenuConfiguration = devMenuConfiguration
     #endif
     
-    reactNativeFactory?.startReactNative(
-      withModuleName: "ShopLite",
-      in: window,
-      connectionOptions: connectionOptions
-    )
-
-   
+    if let url = AppDelegate.launchURL {
+      reactNativeFactory?.startReactNative(
+        withModuleName: "ShopLite",
+        in: window,
+        launchOptions: [UIApplication.LaunchOptionsKey.url.rawValue: url]
+      )
+    } else {
+      reactNativeFactory?.startReactNative(
+        withModuleName: "ShopLite",
+        in: window,
+        connectionOptions: connectionOptions
+      )
+    }
   }
 
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

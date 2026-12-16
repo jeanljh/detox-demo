@@ -8,7 +8,6 @@ export interface StartOptions {
   signedInAs?: string;
   flags?: FeatureFlag[];
   url?: string;
-  args?: (a: LaunchArgs) => LaunchArgs;
 }
 
 export const App = {
@@ -20,9 +19,6 @@ export const App = {
       }
       if (options.flags?.length) {
         args = args.flags(...options.flags);
-      }
-      if (options.args) {
-        args = options.args(args);
       }
       await device.launchApp({
         newInstance: true,
