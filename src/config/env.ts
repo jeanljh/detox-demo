@@ -6,6 +6,7 @@ export interface AppLaunchArgs {
   sessionToken?: string;
   resetStorage?: boolean | string;
   disableAnimations?: boolean | string;
+  disableAutofill?: boolean | string;
   featureFlags?: string;
   tenant?: string;
   apiTimeoutMs?: number | string;
@@ -26,6 +27,7 @@ export const env = {
   sessionToken: args.sessionToken,
   resetStorage: asBool(args.resetStorage),
   disableAnimations: asBool(args.disableAnimations),
+  disableAutofill: asBool(args.disableAutofill),
   featureFlags: new Set(
     (args.featureFlags ?? '')
       .split(',')
