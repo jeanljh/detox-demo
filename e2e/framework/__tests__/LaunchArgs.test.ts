@@ -10,6 +10,7 @@ describe('LaunchArgs', () => {
       mockServerUrl: 'http://localhost:3001',
       tenant: 'worker-7',
       disableAnimations: 'true',
+      disableAutofill: 'true',
     });
   });
 

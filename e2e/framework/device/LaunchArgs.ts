@@ -7,6 +7,7 @@ export class LaunchArgs {
     mockServerUrl: E2EConfig.appServerUrl,
     tenant: E2EConfig.tenant,
     disableAnimations: 'true',
+    disableAutofill: 'true',
   };
 
   static defaults(): LaunchArgs {
