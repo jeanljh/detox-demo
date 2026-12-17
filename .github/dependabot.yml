@@ -13,6 +13,9 @@ updates:
       # React Native still needs Babel 7.
       - dependency-name: '@babel/*'
         update-types: ['version-update:semver-major']
+      # Upgrade React together with React Native.
+      - dependency-name: 'react'
+      - dependency-name: 'react-test-renderer'
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
