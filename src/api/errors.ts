@@ -16,7 +16,11 @@ export class TimeoutError extends Error {
 
 export class HttpError extends Error {
   readonly kind = 'http' as const;
-  constructor(readonly status: number, readonly code: string, message: string) {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
     super(message);
     this.name = 'HttpError';
   }

@@ -14,8 +14,8 @@ const sdk =
   (process.platform === 'win32'
     ? path.join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk')
     : process.platform === 'darwin'
-    ? path.join(os.homedir(), 'Library', 'Android', 'sdk')
-    : path.join(os.homedir(), 'Android', 'Sdk'));
+      ? path.join(os.homedir(), 'Library', 'Android', 'sdk')
+      : path.join(os.homedir(), 'Android', 'Sdk'));
 
 const imagesRoot = path.join(sdk, 'system-images');
 if (!fs.existsSync(imagesRoot)) {
