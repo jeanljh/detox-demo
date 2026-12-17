@@ -29,9 +29,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -41,10 +41,11 @@ jobs:
       - name: Install applesimutils
         run: |
           brew tap wix/brew
+          brew trust --formula wix/brew/applesimutils
           brew install applesimutils
 
       - name: Cache CocoaPods
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ios/Pods
@@ -58,7 +59,7 @@ jobs:
           bundle exec pod install
 
       - name: Cache Detox framework
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/Library/Detox
           key: detox-framework-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -83,7 +84,7 @@ jobs:
 
       - name: Publish JUnit summary
         if: always()
-        uses: mikepenz/action-junit-report@v5
+        uses: mikepenz/action-junit-report@v6
         with:
           report_paths: artifacts/junit/*.xml
           check_name: Detox iOS
