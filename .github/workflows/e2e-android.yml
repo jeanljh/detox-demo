@@ -61,7 +61,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          # Open-source caching. The default needs Gradle's Terms of Use.
+          cache-provider: basic
       - run: npm ci
       - name: Build app and test APKs
         run: npx detox build -c android.emu.release
