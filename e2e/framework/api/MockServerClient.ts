@@ -20,7 +20,10 @@ export interface JournalEntry {
 }
 
 export class MockServerClient {
-  constructor(private readonly baseUrl = E2EConfig.mockServerUrl, readonly tenant = E2EConfig.tenant) {}
+  constructor(
+    private readonly baseUrl = E2EConfig.mockServerUrl,
+    readonly tenant = E2EConfig.tenant,
+  ) {}
 
   private async call<T>(method: string, path: string, body?: unknown): Promise<T> {
     const res = await fetch(`${this.baseUrl}${path}`, {
