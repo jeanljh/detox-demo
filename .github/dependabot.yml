@@ -16,6 +16,13 @@ updates:
       # Upgrade React together with React Native.
       - dependency-name: 'react'
       - dependency-name: 'react-test-renderer'
+      # Detox can't run React Native 0.89 yet: https://github.com/wix/Detox/issues/4999
+      - dependency-name: 'react-native'
+        versions: ['>=0.89.0']
+      - dependency-name: '@react-native/*'
+        versions: ['>=0.89.0']
+      - dependency-name: '@react-native-community/cli*'
+        versions: ['>=21.0.0']
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
