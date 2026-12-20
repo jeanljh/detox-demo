@@ -20,8 +20,13 @@ buildscript {
 
 allprojects {
     repositories {
-        // Detox ships its Android library inside node_modules.
-        maven { url("$rootDir/../node_modules/detox/Detox-android") }
+        // Detox ships its Android library inside node_modules, so never look for it online.
+        exclusiveContent {
+            forRepository {
+                maven { url("$rootDir/../node_modules/detox/Detox-android") }
+            }
+            filter { includeGroup("com.wix") }
+        }
     }
 }
 

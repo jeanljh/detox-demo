@@ -9,6 +9,7 @@ Detox waits until the app is idle before each step. Most flaky tests come from s
 | A toast disappears before the check       | Use `Toast.expectAfter()`, which taps and checks without waiting.                                            |
 | Search sends a request for every key      | Type inside `withoutSync()`, as `CatalogScreen.search()` does.                                               |
 | A dropped connection never shows an error | Android retries it. Leave out `times` and call `mockServer.clearScenarios()` when the outage should end.     |
+| A tap right after scrolling does nothing  | React Native ignores taps while a list is moving. Scroll with `scrollTo()`, which waits for it to stop.      |
 | Passes alone, fails with the others       | Make sure the test starts with `App.start()`.                                                                |
 | Fails with some random data               | Run again with the `E2E_SEED` printed in the log.                                                            |
 

@@ -5,6 +5,7 @@ import { step } from '../reporting/allure';
 
 // On iOS a view's own children count as covering it, so a full screen scores low.
 const SCREEN_VISIBLE_PERCENT = 10;
+const SCROLL_SETTLE_MS = 300;
 
 export abstract class BaseScreen {
   protected abstract readonly root: string;
@@ -50,6 +51,8 @@ export abstract class BaseScreen {
     direction: Detox.Direction = 'down',
   ): Promise<void> {
     await waitFor(this.el(testID)).toBeVisible().whileElement(by.id(listID)).scroll(250, direction);
+    // React Native ignores a tap while the list is still moving.
+    await new Promise(resolve => setTimeout(resolve, SCROLL_SETTLE_MS));
   }
 
   protected text(testID: string): Promise<string> {

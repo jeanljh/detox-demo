@@ -23,6 +23,12 @@ updates:
         versions: ['>=0.89.0']
       - dependency-name: '@react-native-community/cli*'
         versions: ['>=21.0.0']
+      # typescript-eslint doesn't support TypeScript 7 yet.
+      - dependency-name: 'typescript'
+        versions: ['>=7.0.0']
+      # 3.2 doesn't link with Xcode 16, which the iOS workflow uses.
+      - dependency-name: '@react-native-async-storage/async-storage'
+        versions: ['>=3.2.0']
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
