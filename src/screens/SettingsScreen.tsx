@@ -18,7 +18,11 @@ export function SettingsScreen() {
   const { darkMode, setDarkMode } = useSettingsStore();
 
   return (
-    <View testID={ids.screen} style={[styles.container, { backgroundColor: t.background }]}>
+    <View
+      testID={ids.screen}
+      // Without this, a screenshot of the view shows only its background.
+      collapsable={false}
+      style={[styles.container, { backgroundColor: t.background }]}>
       <Text style={{ color: t.muted }}>Signed in as</Text>
       <Text testID={ids.userEmail} style={[styles.email, { color: t.text }]}>
         {user?.email}
