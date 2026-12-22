@@ -10,8 +10,8 @@ module.exports = {
   bail: false,
   verbose: true,
   transform: { '\\.[jt]sx?$': 'babel-jest' },
-  // ESM-only package
-  transformIgnorePatterns: ['/node_modules/(?!@faker-js/)'],
+  // ESM-only packages
+  transformIgnorePatterns: ['/node_modules/(?!(@faker-js|pixelmatch)/)'],
   globalSetup: '<rootDir>/e2e/config/globalSetup.js',
   globalTeardown: '<rootDir>/e2e/config/globalTeardown.js',
   testEnvironment: '<rootDir>/e2e/config/environment.js',
