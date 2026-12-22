@@ -15,4 +15,6 @@ Name tests after behaviour: "keeps the cart after a restart", not "cart test 3".
 
 ## Visual tests
 
-The first local run saves a baseline in `e2e/visual-baselines/`. Later runs compare against it. To update one, run the visual tests with `UPDATE_BASELINES=true`.
+The first local run saves a baseline in `e2e/visual-baselines/`. Later runs compare against it, and even a missing label fails the test.
+
+After an intended design change, run `npm run e2e:android:visual:update`, look at the new images, and commit them.

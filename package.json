@@ -21,6 +21,7 @@
     "e2e:android:smoke": "cross-env E2E_TAGS=smoke detox test -c android.emu.debug",
     "e2e:android:regression": "cross-env E2E_TAGS=smoke,regression detox test -c android.emu.debug",
     "e2e:android:visual": "cross-env E2E_TAGS=visual detox test -c android.emu.debug",
+    "e2e:android:visual:update": "cross-env UPDATE_BASELINES=true E2E_TAGS=visual detox test -c android.emu.debug",
     "e2e:android:release": "detox test -c android.emu.release",
     "e2e:ios": "detox test -c ios.sim.debug",
     "e2e:ios:smoke": "cross-env E2E_TAGS=smoke detox test -c ios.sim.debug",
