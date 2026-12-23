@@ -5,6 +5,7 @@
 | `ci.yml`          | Lint, formatting, types, unit tests, commit messages                           |
 | `e2e-android.yml` | Smoke tests on PRs. Full regression on 3 emulators for `main` and every night. |
 | `e2e-ios.yml`     | The same suites on an iOS simulator                                            |
+| `retry-ios.yml`   | Runs iOS on `main` again, up to twice, when GitHub had no free Mac             |
 
 Visual tests only run locally, because the baselines belong to one emulator.
 
